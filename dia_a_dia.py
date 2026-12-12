@@ -7,6 +7,7 @@ import math
 import os
 import random
 import re
+import ssl
 import sys
 import time
 import urllib.request
@@ -120,7 +121,9 @@ def buscar_agendas() -> list[str]:
 def buscar_emails() -> int:
     """Conta as mensagens da caixa de entrada, sem abrir nem marcar nenhuma como lida."""
     usuario, senha = EMAIL_FILE.read_text(encoding="utf-8").strip().split("\n", 1)
-    with imaplib.IMAP4_SSL("imap.gmail.com", timeout=15) as gmail:
+    # Sem este contexto, o imaplib não confere o certificado, e a senha poderia ir para um impostor.
+    contexto = ssl.create_default_context()
+    with imaplib.IMAP4_SSL("imap.gmail.com", timeout=15, ssl_context=contexto) as gmail:
         gmail.login(usuario.strip(), "".join(senha.split()))
         situacao, _ = gmail.select("INBOX", readonly=True)
         if situacao != "OK":
@@ -154,6 +157,17 @@ def ler_data(params: str, valor: str) -> datetime | date:
     return datetime.strptime(valor, "%Y%m%dT%H%M%S").replace(tzinfo=fuso)
 
 
+_defeitos_avisados = set()
+
+
+def avisar_defeito(erro: Exception) -> None:
+    """Registra uma vez por tipo, sem o conteúdo do evento."""
+    tipo = type(erro).__name__
+    if tipo not in _defeitos_avisados:
+        _defeitos_avisados.add(tipo)
+        print(f"Evento com defeito ignorado na agenda: {tipo}", flush=True)
+
+
 def ler_eventos(ics: str) -> list[dict]:
     """Eventos com hora marcada; os de dia inteiro ficam de fora."""
     linhas = re.sub(r"\r?\n[ \t]", "", ics).splitlines()
@@ -164,7 +178,7 @@ def ler_eventos(ics: str) -> list[dict]:
         elif ev is None:
             continue
         elif linha == "END:VEVENT":
-            if isinstance(ev.get("inicio"), datetime):
+            if isinstance(ev.get("inicio"), datetime) and not ev.get("defeito"):
                 eventos.append(ev)
             ev = None
         elif linha.startswith("BEGIN:"):
@@ -176,24 +190,31 @@ def ler_eventos(ics: str) -> list[dict]:
             if not achado:
                 continue
             nome, params, valor = achado.groups()
-            if nome == "DTSTART":
-                ev["inicio"] = ler_data(params, valor)
-            elif nome == "RRULE":
-                ev["rrule"] = valor
-            elif nome == "EXDATE":
-                ev["exdates"].update(ler_data(params, v) for v in valor.split(","))
-            elif nome == "RECURRENCE-ID":
-                ev["substitui"] = ler_data(params, valor)
-            elif nome == "UID":
-                ev["uid"] = valor
-            elif nome == "STATUS":
-                ev["cancelado"] = valor == "CANCELLED"
+            try:
+                if nome == "DTSTART":
+                    ev["inicio"] = ler_data(params, valor)
+                elif nome == "RRULE":
+                    ev["rrule"] = valor
+                elif nome == "EXDATE":
+                    ev["exdates"].update(ler_data(params, v) for v in valor.split(","))
+                elif nome == "RECURRENCE-ID":
+                    ev["substitui"] = ler_data(params, valor)
+                elif nome == "UID":
+                    ev["uid"] = valor
+                elif nome == "STATUS":
+                    ev["cancelado"] = valor == "CANCELLED"
+            except ValueError as e:
+                ev["defeito"] = True
+                avisar_defeito(e)
     return eventos
 
 
 def ocorrencias(ev: dict, de: datetime, ate: datetime) -> list[datetime]:
     if "rrule" not in ev:
         return [ev["inicio"]] if de <= ev["inicio"] <= ate else []
+    # Repetições dentro do mesmo dia ou com intervalo zero poderiam travar o programa.
+    if re.search(r"FREQ=(SECONDLY|MINUTELY|HOURLY)|BY(HOUR|MINUTE|SECOND)=|INTERVAL=0*(;|$)", ev["rrule"]):
+        raise ValueError("repetição não aceita")
     # O dateutil exige UNTIL em UTC quando o início tem fuso.
     regra = re.sub(r"UNTIL=(\d{8})(?=;|$)", r"UNTIL=\1T235959Z", ev["rrule"])
     regra = re.sub(r"UNTIL=(\d{8}T\d{6})(?=;|$)", r"UNTIL=\1Z", regra)
@@ -211,7 +232,12 @@ def proxima_reuniao(ics: str, agora: datetime) -> datetime | None:
     for ev in eventos:
         if ev.get("cancelado"):
             continue
-        for inicio in ocorrencias(ev, de, ate):
+        try:
+            datas = ocorrencias(ev, de, ate)
+        except Exception as e:
+            avisar_defeito(e)
+            continue
+        for inicio in datas:
             if inicio in ev["exdates"]:
                 continue
             if "substitui" not in ev and (ev.get("uid"), inicio) in trocadas:
