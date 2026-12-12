@@ -66,6 +66,10 @@ VERDE, AZUL = (20, 215, 135), (65, 195, 255)
 AMBAR, CIANO = (250, 180, 25), (60, 210, 255)
 VERMELHO = (240, 55, 75)
 TEXTO = (225, 235, 250)
+NUVEM, GOTA = (185, 200, 220), (65, 165, 255)
+
+SEM_CLIMA = "Clima sem dados"
+DIAS = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
 
 
 class Fonte:
@@ -119,10 +123,10 @@ def proxima_chuva(clima: dict | None, agora: datetime) -> tuple[datetime, int] |
 
 def texto_chuva(chuva: tuple[datetime, int] | None, agora: datetime) -> str:
     if not chuva:
-        return "Clima sem dados"
+        return SEM_CLIMA
     hora, chance = chuva
-    quando = "às" if hora.date() == agora.date() else "amanhã"
-    return f"Chuva {chance}% {quando} {hora.hour}h"
+    dia = "" if hora.date() == agora.date() else f"{DIAS[hora.weekday()]} "
+    return f"{chance}% / {dia}{hora.hour}h"
 
 
 def buscar_agendas() -> list[str]:
@@ -361,6 +365,20 @@ def desenhar_chuva(d: ImageDraw.ImageDraw, gotas: list[tuple[int, int, int]], qu
         d.line((x, y, x - 2, y + 7 + 4 * veloz), fill=(45, 105, 175) if veloz == 1 else (80, 160, 235), width=2)
 
 
+def icone_chuva(quadro: int) -> Image.Image:
+    """Nuvem com três gotas caindo, em um ciclo de 8 quadros. Desenhada em 4x para suavizar."""
+    k = 4
+    m = Image.new("RGB", (28 * k, 28 * k), (0, 0, 0))
+    d = ImageDraw.Draw(m)
+    for x, atraso in ((8, 0), (15, 5), (22, 2)):
+        y = 13 + (quadro + atraso) % 8 * 1.5
+        d.line((x * k, y * k, (x - 1.5) * k, (y + 4.5) * k), fill=GOTA, width=10)
+    for x0, y0, x1, y1 in ((1, 7, 12, 17), (6, 1, 19, 15), (15, 5, 27, 17)):
+        d.ellipse((x0 * k, y0 * k, x1 * k, y1 * k), fill=NUVEM)
+    d.rectangle((6 * k, 10 * k, 21 * k, 17 * k), fill=NUVEM)
+    return m.resize((28, 28), Image.LANCZOS)
+
+
 def montar_gif(
     hora: str,
     temp: str,
@@ -381,8 +399,7 @@ def montar_gif(
     # Sem o e-mail ligado, as duas linhas ficam mais folgadas.
     y_olhos, y_reuniao, y_chuva = (93, 144, 178) if emails else (104, 166, 202)
     f_hora, f_temp, f_reuniao, f_chuva = (load_font(n) for n in (36, 30, 20, 18))
-    if f_chuva.getlength(chuva) > 224:
-        f_chuva = load_font(16)
+    x_chuva = 8 if chuva == SEM_CLIMA else 40
 
     quadros, duracoes = [], []
     piscada = None if sono else random.randrange(2, QUADROS - 2)
@@ -404,7 +421,9 @@ def montar_gif(
             if sono:
                 desenhar_palpebra(img, x_olho, y, esq, PALPEBRAS[i])
         d.text((8, y_reuniao), reuniao, fill=esq, font=f_reuniao)
-        d.text((8, y_chuva), chuva, fill=TEXTO, font=f_chuva)
+        if chuva != SEM_CLIMA:
+            img.paste(icone_chuva(i), (7, y_chuva - 4))
+        d.text((x_chuva, y_chuva + 17), chuva, fill=TEXTO, font=f_chuva, anchor="ls")
         if emails:
             d.text((8, 210), emails, fill=dir_, font=load_font(17))
         quadros.append(img)

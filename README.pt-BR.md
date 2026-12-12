@@ -12,7 +12,7 @@ A história do projeto: [leia o artigo](article/pt-BR.md).
 
 - Hora e temperatura atual
 - Próxima reunião do dia, em quantas agendas você quiser
-- Próxima chuva nas 24 horas seguintes: a primeira hora com 50% ou mais de chance ou, se não houver nenhuma, a de maior chance
+- Próxima chuva nas 24 horas seguintes: a primeira hora com 50% ou mais de chance ou, se não houver nenhuma, a de maior chance. Aparece como uma nuvem chovendo, com a chance e a hora, como "100% / 17h", e o dia da semana se for no dia seguinte ("dom 16h")
 - E-mails importantes não lidos das últimas 24 horas (opcional)
 
 Os olhos mudam conforme a situação:
@@ -30,7 +30,7 @@ Se houver mais de uma situação ao mesmo tempo, a reunião vem primeiro, depois
 |---|---|---|
 | ![Olhos amarelos](photos/2-meeting-amber.jpg) | ![Olhos azuis e gotas de chuva](photos/3-rain-blue.jpg) | ![Olhos vermelhos e sonolentos](photos/4-bedtime-red.jpg) |
 
-Os textos da tela e os comentários do código estão em português. Os textos ficam em `texto_reuniao()`, `texto_emails()`, `montar_gif()` e `main()`.
+Os textos da tela e os comentários do código estão em português. Os textos ficam em `texto_reuniao()`, `texto_emails()`, `texto_chuva()`, `SEM_CLIMA`, `DIAS`, `montar_gif()` e `main()`.
 
 ## Funciona com o meu cubo?
 

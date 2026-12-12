@@ -12,7 +12,7 @@ The story behind it: [read the article](article/en.md).
 
 - Time and current temperature
 - Next meeting today, across any number of calendars
-- Next rain in the coming 24 hours: the first hour with a 50% or higher chance or, if there is none, the hour with the highest chance
+- Next rain in the coming 24 hours: the first hour with a 50% or higher chance or, if there is none, the hour with the highest chance. It appears as a rain cloud with the chance and the hour, such as "100% / 17h", plus the day of the week if it is tomorrow ("dom 16h")
 - Important unread emails from the last 24 hours (optional)
 
 The eyes change with the situation:
@@ -30,7 +30,7 @@ If several apply, meetings come first, then bedtime, then rain.
 |---|---|---|
 | ![Amber eyes](photos/2-meeting-amber.jpg) | ![Blue eyes and raindrops](photos/3-rain-blue.jpg) | ![Sleepy red eyes](photos/4-bedtime-red.jpg) |
 
-The on-screen text and the code comments are in Portuguese. The text is set in `texto_reuniao()`, `texto_emails()`, `montar_gif()` and `main()`.
+The on-screen text and the code comments are in Portuguese. The text is set in `texto_reuniao()`, `texto_emails()`, `texto_chuva()`, `SEM_CLIMA`, `DIAS`, `montar_gif()` and `main()`.
 
 ## Will it work with my cube?
 
