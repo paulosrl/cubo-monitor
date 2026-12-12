@@ -1,0 +1,16 @@
+[Unit]
+Description=Desk cube assistant
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/cubo-monitor
+Environment=CUBE_UPLOAD_URL=http://192.168.1.50/photo/upload
+Environment=CUBE_TIMEZONE=America/Belem
+Environment=CUBE_LATITUDE=-1.4558
+Environment=CUBE_LONGITUDE=-48.4902
+ExecStart=/usr/bin/python3 dia_a_dia.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

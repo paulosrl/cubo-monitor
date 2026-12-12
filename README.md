@@ -1,0 +1,102 @@
+# cubo-monitor
+
+Turns a cheap "Smart Weather Clock" cube (ESP8266, 240×240 screen) into a desk assistant with eyes. No custom firmware: a Python script draws an animated GIF and uploads it to the cube's photo gallery over HTTP.
+
+![The cube on a desk, with green eyes and the next meeting on screen](photos/1-normal-green.jpg)
+
+## What it shows
+
+- Time and current temperature
+- Next meeting today, across any number of calendars
+- Highest chance of rain in the next 12 hours
+- Important unread emails from the last 24 hours (optional)
+
+The eyes change with the situation:
+
+| Eyes | When |
+|---|---|
+| Green | Normal |
+| Amber | A meeting starts within 15 minutes, or started up to 5 minutes ago |
+| Red and sleepy | Bedtime, 22:30 to 6:00 |
+| Blue and restless, with rain | One minute out of every five, when the chance of rain is 50% or more |
+
+If several apply, meetings come first, then bedtime, then rain.
+
+| Meeting | Rain | Bedtime |
+|---|---|---|
+| ![Amber eyes](photos/2-meeting-amber.jpg) | ![Blue eyes and raindrops](photos/3-rain-blue.jpg) | ![Sleepy red eyes](photos/4-bedtime-red.jpg) |
+
+The on-screen text and the code comments are in Portuguese. The text is set in `texto_reuniao()`, `texto_emails()`, `montar_gif()` and `main()`.
+
+## Will it work with my cube?
+
+I tested it with [this one](https://www.aliexpress.com/item/1005011924447121.html). Sellers can change hardware and firmware without notice. Open your cube's IP address in a browser and go to `/photo`: you need a "Photo Manager" page that accepts 240×240 GIFs.
+
+## Setup
+
+You need Linux or WSL, Python 3.10 or later, and the DejaVu Sans or Liberation Sans font.
+
+```bash
+git clone https://github.com/paulosrl/cubo-monitor.git
+cd cubo-monitor
+pip install -r requirements.txt
+
+export CUBE_UPLOAD_URL="http://192.168.1.50/photo/upload"   # your cube's IP
+python3 dia_a_dia.py --uma-vez                              # send one image and exit
+python3 dia_a_dia.py                                        # keep running
+```
+
+Then prepare the cube once:
+
+1. On its main page, select only the **Photo** theme.
+2. On the `/photo` page, leave only `agente_live.gif` checked.
+
+### Settings
+
+| Variable | Default |
+|---|---|
+| `CUBE_UPLOAD_URL` | required |
+| `CUBE_LATITUDE`, `CUBE_LONGITUDE` | Belém, Brazil |
+| `CUBE_TIMEZONE` | `America/Belem` |
+| `AGENDA_ICAL_FILE` | `~/.config/cubo-monitor/agenda_ical.txt` |
+| `EMAIL_FILE` | `~/.config/cubo-monitor/gmail.txt` |
+
+### Calendars and email
+
+Both are plain text files kept outside the repository:
+
+```bash
+mkdir -p -m 700 ~/.config/cubo-monitor
+touch ~/.config/cubo-monitor/agenda_ical.txt ~/.config/cubo-monitor/gmail.txt
+chmod 600 ~/.config/cubo-monitor/*.txt
+```
+
+- **`agenda_ical.txt`**: one iCal address per line. In Google Calendar, open Settings, click a calendar, and copy the "Secret address in iCal format".
+- **`gmail.txt`**: your Gmail address on the first line and an [app password](https://myaccount.google.com/apppasswords) on the second. Delete this file if you don't want the email line.
+
+**Treat both files as passwords.** An iCal address lets anyone read that calendar, and an app password gives access to the whole mailbox. The script opens the inbox read-only and only counts messages.
+
+### Start automatically
+
+- **Linux or WSL with systemd:** edit [examples/cubo-dia-a-dia.service](examples/cubo-dia-a-dia.service), copy it to `~/.config/systemd/user/`, and run:
+
+  ```bash
+  systemctl --user enable --now cubo-dia-a-dia
+  loginctl enable-linger "$USER"
+  ```
+
+- **Windows with WSL:** also edit [examples/cubo-wsl.vbs](examples/cubo-wsl.vbs) and put it in the Startup folder (`Win+R`, then `shell:startup`). It opens WSL hidden and keeps it running.
+
+## Limitations
+
+- The cube only shows what the computer sends. If the computer sleeps, the screen freezes on the last image.
+- My cube accepts uploads without a password. Keep yours on a trusted network.
+- All-day events are ignored, and every event with a start time counts as a meeting.
+
+## Credits
+
+Built in conversation with [Claude Code](https://claude.com/claude-code). Weather data by [Open-Meteo](https://open-meteo.com/).
+
+## License
+
+[MIT](LICENSE)
