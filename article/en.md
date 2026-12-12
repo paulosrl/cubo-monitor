@@ -157,4 +157,4 @@ Before buying a similar device, make sure it has a gallery that accepts GIFs, be
 
 ---
 
-*This project is mine: the idea, the design choices, the photos, and the final edit of this post. I used Claude Code, from Anthropic, as an assistant for both the programming and the writing. I simulated some of the screens so I could photograph them.*
+*Made with the help of Anthropic's Claude Code, in both the code and the text. I simulated some of the screens, because it doesn't always rain when you need the photo.*

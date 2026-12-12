@@ -157,4 +157,4 @@ Antes de comprar um aparelho parecido, confirme se ele tem uma galeria que aceit
 
 ---
 
-*O projeto é meu: a ideia, as escolhas de design, as fotos e a revisão final deste texto. Usei o Claude Code, da Anthropic, como assistente na programação e na escrita. Simulei algumas telas para conseguir fotografá-las.*
+*Feito com a ajuda do Claude Code, da Anthropic, no código e no texto. Simulei algumas telas, porque nem sempre chove na hora da foto.*
