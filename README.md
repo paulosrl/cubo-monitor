@@ -1,8 +1,12 @@
 # cubo-monitor
 
+**English** | [Português](README.pt-BR.md)
+
 Turns a cheap "Smart Weather Clock" cube (ESP8266, 240×240 screen) into a desk assistant with eyes. No custom firmware: a Python script draws an animated GIF and uploads it to the cube's photo gallery over HTTP.
 
 ![The cube on a desk, with green eyes and the next meeting on screen](photos/1-normal-green.jpg)
+
+The story behind it: [read the article](article/en.md).
 
 ## What it shows
 
@@ -84,7 +88,7 @@ What the code does:
 
 - Verifies Gmail's certificate before sending the password.
 - Opens the inbox read-only and only counts messages.
-- Logs only the type of an error, never its message, which could contain an address or a password.
+- When a fetch fails, logs only the type of the error, never its message, which could contain an address or a password.
 - Skips malformed calendar events instead of crashing.
 - Sends the cube only the finished image, never the email password or calendar links.
 

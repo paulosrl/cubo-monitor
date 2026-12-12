@@ -1,0 +1,122 @@
+# cubo-monitor
+
+[English](README.md) | **Português**
+
+Transforma um cubo barato do tipo "Smart Weather Clock" (ESP8266, tela de 240×240) em um assistente de mesa com olhos. O firmware continua o de fábrica: um programa em Python desenha um GIF animado e o envia por HTTP à galeria de fotos do cubo.
+
+![O cubo sobre a mesa, com olhos verdes e a próxima reunião na tela](photos/1-normal-green.jpg)
+
+A história do projeto: [leia o artigo](article/pt-BR.md).
+
+## O que ele mostra
+
+- Hora e temperatura atual
+- Próxima reunião do dia, em quantas agendas você quiser
+- Maior chance de chuva nas próximas 12 horas
+- E-mails importantes não lidos das últimas 24 horas (opcional)
+
+Os olhos mudam conforme a situação:
+
+| Olhos | Quando |
+|---|---|
+| Verdes | Normal |
+| Amarelos | Uma reunião começa em até 15 minutos ou começou há no máximo 5 |
+| Vermelhos e sonolentos | Hora de dormir, das 22:30 às 6:00 |
+| Azuis e agitados, com chuva | Um minuto a cada cinco, quando a chance de chuva é de 50% ou mais |
+
+Se houver mais de uma situação ao mesmo tempo, a reunião vem primeiro, depois o sono e por último a chuva.
+
+| Reunião | Chuva | Hora de dormir |
+|---|---|---|
+| ![Olhos amarelos](photos/2-meeting-amber.jpg) | ![Olhos azuis e gotas de chuva](photos/3-rain-blue.jpg) | ![Olhos vermelhos e sonolentos](photos/4-bedtime-red.jpg) |
+
+Os textos da tela e os comentários do código estão em português. Os textos ficam em `texto_reuniao()`, `texto_emails()`, `montar_gif()` e `main()`.
+
+## Funciona com o meu cubo?
+
+Testei com [este aqui](https://www.aliexpress.com/item/1005011924447121.html). Os vendedores podem mudar o aparelho e o firmware sem avisar. Abra o endereço IP do seu cubo no navegador e vá até `/photo`: é preciso ter uma página "Photo Manager" que aceite GIFs de 240×240.
+
+## Instalação
+
+Você precisa de Linux ou WSL, Python 3.10 ou mais novo e a fonte DejaVu Sans ou Liberation Sans.
+
+```bash
+git clone https://github.com/paulosrl/cubo-monitor.git
+cd cubo-monitor
+pip install -r requirements.txt
+
+export CUBE_UPLOAD_URL="http://192.168.1.50/photo/upload"   # o IP do seu cubo
+python3 dia_a_dia.py --uma-vez                              # envia uma imagem e termina
+python3 dia_a_dia.py                                        # fica em execução
+```
+
+Depois, prepare o cubo uma única vez:
+
+1. Na página principal dele, selecione só o tema **Photo**.
+2. Na página `/photo`, deixe marcado só o `agente_live.gif`.
+
+### Configurações
+
+| Variável | Padrão |
+|---|---|
+| `CUBE_UPLOAD_URL` | obrigatória |
+| `CUBE_LATITUDE`, `CUBE_LONGITUDE` | Belém, Pará |
+| `CUBE_TIMEZONE` | `America/Belem` |
+| `AGENDA_ICAL_FILE` | `~/.config/cubo-monitor/agenda_ical.txt` |
+| `EMAIL_FILE` | `~/.config/cubo-monitor/gmail.txt` |
+
+### Agendas e e-mail
+
+Os dois são arquivos de texto simples, guardados fora do repositório:
+
+```bash
+mkdir -p -m 700 ~/.config/cubo-monitor
+touch ~/.config/cubo-monitor/agenda_ical.txt ~/.config/cubo-monitor/gmail.txt
+chmod 600 ~/.config/cubo-monitor/*.txt
+```
+
+- **`agenda_ical.txt`**: um endereço iCal por linha. No Google Agenda, abra as Configurações, clique em uma agenda e copie o "Endereço secreto no formato iCal".
+- **`gmail.txt`**: o seu endereço do Gmail na primeira linha e uma [senha de app](https://myaccount.google.com/apppasswords) na segunda. A senha de app exige a verificação em duas etapas na conta Google. Apague este arquivo se não quiser a linha de e-mails.
+
+A linha de e-mails conta as mensagens da caixa de entrada que estão não lidas, marcadas como importantes pelo Gmail e com menos de 24 horas. Ela é atualizada a cada 2 minutos, e uma senha nova vale já na atualização seguinte.
+
+### Segurança
+
+**Trate os dois arquivos como senhas.** Com um endereço iCal, qualquer pessoa lê aquela agenda, e uma senha de app dá acesso à caixa de e-mail inteira.
+
+O que o código faz:
+
+- Confere o certificado do Gmail antes de enviar a senha.
+- Abre a caixa de entrada só para leitura e apenas conta as mensagens.
+- Quando uma busca falha, registra no log só o tipo do erro, sem a mensagem, que poderia conter um endereço ou uma senha.
+- Ignora eventos de agenda com defeito, sem derrubar a tela.
+- Envia ao cubo só a imagem pronta, sem a senha do e-mail nem os links das agendas.
+
+Se um acesso vazar, cancele-o: apague a senha de app na sua conta Google ou redefina o endereço secreto nas configurações da agenda. Depois, atualize o arquivo.
+
+Antes de ligar qualquer aparelho como este à sua rede interna, verifique o código e o que ele acessa.
+
+### Iniciar sozinho
+
+- **Linux ou WSL com systemd:** edite o [examples/cubo-dia-a-dia.service](examples/cubo-dia-a-dia.service), copie-o para `~/.config/systemd/user/` e rode:
+
+  ```bash
+  systemctl --user enable --now cubo-dia-a-dia
+  loginctl enable-linger "$USER"
+  ```
+
+- **Windows com WSL:** edite também o [examples/cubo-wsl.vbs](examples/cubo-wsl.vbs) e coloque-o na pasta Inicializar (`Win+R`, depois `shell:startup`). Ele abre o WSL escondido e o mantém ligado.
+
+## Limitações
+
+- O cubo só mostra o que o computador envia. Se o computador dormir, a tela para na última imagem.
+- O meu cubo aceita envios sem pedir senha. Mantenha o seu em uma rede confiável e nunca o exponha à internet.
+- Eventos de dia inteiro são ignorados, e todo evento com hora marcada conta como reunião.
+
+## Créditos
+
+Feito em conversa com o [Claude Code](https://claude.com/claude-code). Dados do clima: [Open-Meteo](https://open-meteo.com/).
+
+## Licença
+
+[MIT](LICENSE)
