@@ -141,6 +141,14 @@ A lição vale para qualquer dispositivo que entre na rede interna e dependa de 
 
 **Queda de energia também é teste.** Depois de uma, o Bento não entrou no Wi-Fi e parou na tela de configuração, provavelmente porque ligou antes de o roteador ficar pronto. Quando ele voltou à rede, o programa retomou os envios sozinho, sem nenhum ajuste.
 
+![O Bento na tela Manual, com instruções em inglês e um QR code](../photos/5-setup-screen.jpg)
+
+*Depois da queda de energia: a tela de configuração de fábrica.*
+
+![O Bento com uma barra de progresso e o texto Connecting to WiFi](../photos/6-reconnecting.jpg)
+
+*Voltando à rede. O endereço IP foi desfocado.*
+
 ## Faça o seu
 
 O código está em [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), com as instruções de instalação.

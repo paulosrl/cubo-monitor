@@ -111,6 +111,8 @@ Before you connect any device like this to your internal network, check its code
 
 After a power outage, the cube may fail to join the Wi-Fi and show its "Manual" screen, with the "Smart weather clock" network. This can happen when it starts up before the router is ready.
 
+![The cube on its Manual screen, with instructions and a QR code](photos/5-setup-screen.jpg)
+
 1. Wait for the router to come back, then restart the cube by unplugging its USB cable.
 2. If the "Manual" screen shows up again, connect your phone to the **Smart weather clock** network and enter your 2.4 GHz Wi-Fi details on the page that opens. If it doesn't open by itself, try `http://192.168.4.1`, the usual address for this type of chip.
 

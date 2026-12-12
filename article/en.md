@@ -141,6 +141,14 @@ The lesson applies to any device that joins your internal network and depends on
 
 **A power outage is a test, too.** After one, Bento couldn't join the Wi-Fi and stopped at its setup screen, probably because it started up before the router was ready. Once it was back on the network, the program resumed sending images on its own, with no changes.
 
+![Bento on its Manual screen, with instructions and a QR code](../photos/5-setup-screen.jpg)
+
+*After the power outage: the factory setup screen.*
+
+![Bento with a progress bar and the text Connecting to WiFi](../photos/6-reconnecting.jpg)
+
+*Getting back on the network. The IP address is blurred.*
+
 ## Build your own
 
 The code is at [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), with setup instructions.

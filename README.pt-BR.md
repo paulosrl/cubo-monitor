@@ -111,6 +111,8 @@ Antes de ligar qualquer aparelho como este à sua rede interna, verifique o cód
 
 Depois de uma queda de energia, o cubo pode não conseguir entrar no Wi-Fi e mostrar a tela "Manual", com a rede "Smart weather clock". Isso pode acontecer quando ele liga antes de o roteador ficar pronto.
 
+![O cubo na tela Manual, com instruções em inglês e um QR code](photos/5-setup-screen.jpg)
+
 1. Espere o roteador voltar e reinicie o cubo pelo cabo USB.
 2. Se a tela "Manual" aparecer de novo, conecte o celular à rede **Smart weather clock** e informe o seu Wi-Fi de 2,4 GHz na página que abrir. Se ela não abrir sozinha, tente `http://192.168.4.1`, o endereço padrão desse tipo de chip.
 
