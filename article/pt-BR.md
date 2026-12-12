@@ -119,13 +119,13 @@ Depois disso, o ciclo recomeça sem a minha participação. O programa roda como
 
 O Bento é pequeno, mas vive na rede interna, ao lado do computador e do celular. E o programa que o alimenta usa credenciais importantes: quem tem o link privado de uma agenda lê todos os compromissos, e uma senha de app do Gmail abre a caixa de e-mail inteira.
 
-Por isso, esses cuidados são tratados no próprio código:
+Por isso, o projeto toma estes cuidados:
 
 ![Resumo dos seis cuidados de segurança: segredos fora do código, identidade conferida, acesso mínimo, log sem segredos, dados de fora filtrados e Bento sem credenciais das contas](images/seguranca.png)
 
 *Seis cuidados que valem para qualquer projeto parecido.*
 
-A revisão de segurança mostrou por que isso importa. A conexão com o Gmail era criptografada, mas não conferia se do outro lado estava mesmo o Google. Para testar, montamos um Gmail falso e usamos uma senha de mentira: a versão antiga a entregou, e a corrigida recusou a conexão. Depois disso, troquei a senha verdadeira.
+Uma revisão de segurança mostrou por que isso importa. A conexão com o Gmail era criptografada, mas não conferia se do outro lado estava mesmo o Google. Para testar, montamos um Gmail falso e usamos uma senha de mentira: a versão antiga a entregou, e a corrigida recusou a conexão. Depois disso, troquei a senha verdadeira.
 
 Um cuidado fica por conta de quem usa: o aparelho aceita imagens sem pedir senha. O lugar dele é em uma rede confiável, sem acesso aberto pela internet.
 
@@ -151,7 +151,7 @@ A lição vale para qualquer dispositivo que entre na rede interna e dependa de 
 
 ## Faça o seu
 
-O código está em [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), com as instruções de instalação.
+O código está em [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), com as instruções de instalação. Este artigo descreve a [versão 1.0](https://github.com/paulosrl/cubo-monitor/releases/tag/v1.0).
 
 Antes de comprar um aparelho parecido, confirme se ele tem uma galeria que aceita GIF, porque os vendedores podem mudar o modelo sem avisar. Se tiver, o resto é imaginação.
 

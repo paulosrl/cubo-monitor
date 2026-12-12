@@ -80,7 +80,7 @@ To bring them to life, the ring stays still while the pupil rolls from side to s
 angle = wide * sin(phase) + slight * sin(2 * phase)
 ```
 
-The values of `wide` and `slight` are drawn at random for each image, so the movement is never identical.
+The values of `wide` and `slight` are picked at random for each image, so the movement is never identical.
 
 ## Step 4: build the GIF
 
@@ -119,13 +119,13 @@ After that, the cycle starts over without me. The program runs as a service: it 
 
 Bento is small, but it lives on the internal network, next to my computer and my phone. And the program that feeds it uses important credentials: anyone with a calendar's private link can read every appointment, and a Gmail app password opens the entire mailbox.
 
-That's why these precautions are handled in the code itself:
+That's why the project takes these precautions:
 
 ![Summary of six security precautions: secrets outside the code, verified identity, minimal access, no secrets in the log, filtered outside data, and no account credentials on Bento](images/security.png)
 
 *Six precautions that apply to any similar project.*
 
-The security review showed why this matters. The Gmail connection was encrypted, but it didn't check that Google was really on the other end. To test it, we set up a fake Gmail and used a made-up password: the old version handed it over, and the fixed one refused to connect. After that, I replaced the real password.
+A security review showed why this matters. The Gmail connection was encrypted, but it didn't check that Google was really on the other end. To test it, we set up a fake Gmail and used a made-up password: the old version handed it over, and the fixed one refused to connect. After that, I replaced the real password.
 
 One precaution is up to the owner: the device accepts images without asking for a password. It belongs on a network you trust, never exposed to the internet.
 
@@ -151,7 +151,7 @@ The lesson applies to any device that joins your internal network and depends on
 
 ## Build your own
 
-The code is at [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), with setup instructions.
+The code is at [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), with setup instructions. This article describes [version 1.0](https://github.com/paulosrl/cubo-monitor/releases/tag/v1.0).
 
 Before buying a similar device, make sure it has a gallery that accepts GIFs, because sellers can change the model without notice. If it does, the rest is imagination.
 
