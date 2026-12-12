@@ -31,7 +31,7 @@ LONGITUDE = os.environ.get("CUBE_LONGITUDE", "-48.4902")
 TZ = ZoneInfo(FUSO)
 CLIMA_URL = (
     f"https://api.open-meteo.com/v1/forecast?latitude={LATITUDE}&longitude={LONGITUDE}"
-    "&current=temperature_2m&hourly=precipitation_probability&forecast_hours=12"
+    "&current=temperature_2m&hourly=precipitation_probability&forecast_hours=26"
     f"&timezone={quote(FUSO, safe='')}"
 )
 # Um endereço iCal por linha. Cada um dá acesso de leitura à agenda: fica fora do repositório e nunca vai para o log.
@@ -53,8 +53,11 @@ NOVA_TENTATIVA_ENVIO = 25
 AVISO_REUNIAO_MIN = 15
 DURACAO_AGORA_MIN = 5
 
-# A chuva aparece durante um minuto, de cinco em cinco, enquanto a previsão for esta ou maior.
+# A partir desta chance, a hora conta como chuva.
 CHUVA_MINIMA = 50
+PREVISAO_CHUVA = timedelta(hours=24)
+# As gotas aparecem durante um minuto, de cinco em cinco, quando a chuva está a até 12 horas.
+ANIMACAO_CHUVA = timedelta(hours=12)
 CHUVA_A_CADA_MIN = 5
 
 SONO_INICIO, SONO_FIM = dtime(22, 30), dtime(6, 0)
@@ -96,15 +99,30 @@ def baixar(url: str) -> str:
 def buscar_clima() -> dict:
     dados = json.loads(baixar(CLIMA_URL))
     horas = dados["hourly"]
-    chuva, hora = max(
-        ((p, h) for p, h in zip(horas["precipitation_probability"], horas["time"]) if p is not None),
-        key=lambda x: x[0],
-    )
-    return {
-        "temp": round(dados["current"]["temperature_2m"]),
-        "chuva": chuva,
-        "hora": datetime.fromisoformat(hora).hour,
-    }
+    chances = [
+        (datetime.fromisoformat(h).replace(tzinfo=TZ), p)
+        for h, p in zip(horas["time"], horas["precipitation_probability"])
+        if p is not None
+    ]
+    return {"temp": round(dados["current"]["temperature_2m"]), "chances": chances}
+
+
+def proxima_chuva(clima: dict | None, agora: datetime) -> tuple[datetime, int] | None:
+    """Primeira hora de chuva nas próximas 24 horas; sem nenhuma, a de maior chance."""
+    if not clima:
+        return None
+    # A hora que já começou fica de fora: o Open-Meteo informa a chance da hora anterior ao horário.
+    futuras = [(h, p) for h, p in clima["chances"] if agora < h <= agora + PREVISAO_CHUVA]
+    chuvosas = [(h, p) for h, p in futuras if p >= CHUVA_MINIMA]
+    return chuvosas[0] if chuvosas else max(futuras, key=lambda x: x[1], default=None)
+
+
+def texto_chuva(chuva: tuple[datetime, int] | None, agora: datetime) -> str:
+    if not chuva:
+        return "Clima sem dados"
+    hora, chance = chuva
+    quando = "às" if hora.date() == agora.date() else "amanhã"
+    return f"Chuva {chance}% {quando} {hora.hour}h"
 
 
 def buscar_agendas() -> list[str]:
@@ -280,8 +298,11 @@ def hora_de_dormir(agora: datetime) -> bool:
     return agora.time() >= SONO_INICIO or agora.time() < SONO_FIM
 
 
-def minuto_de_chuva(clima: dict | None, agora: datetime) -> bool:
-    return bool(clima) and clima["chuva"] >= CHUVA_MINIMA and agora.minute % CHUVA_A_CADA_MIN == 0
+def minuto_de_chuva(chuva: tuple[datetime, int] | None, agora: datetime) -> bool:
+    if not chuva or agora.minute % CHUVA_A_CADA_MIN:
+        return False
+    hora, chance = chuva
+    return chance >= CHUVA_MINIMA and hora <= agora + ANIMACAO_CHUVA
 
 
 RAIO_OLHO = 43
@@ -342,7 +363,8 @@ def desenhar_chuva(d: ImageDraw.ImageDraw, gotas: list[tuple[int, int, int]], qu
 
 def montar_gif(
     hora: str,
-    clima: dict | None,
+    temp: str,
+    chuva: str,
     reuniao: str,
     perto: bool,
     emails: str | None = None,
@@ -356,11 +378,11 @@ def montar_gif(
         esq = VERMELHO
     elif agitado:
         esq = AZUL
-    temp = f"{clima['temp']}°" if clima else "--°"
-    chuva = f"Chuva {clima['chuva']}% às {clima['hora']}h" if clima else "Clima sem dados"
     # Sem o e-mail ligado, as duas linhas ficam mais folgadas.
     y_olhos, y_reuniao, y_chuva = (93, 144, 178) if emails else (104, 166, 202)
     f_hora, f_temp, f_reuniao, f_chuva = (load_font(n) for n in (36, 30, 20, 18))
+    if f_chuva.getlength(chuva) > 224:
+        f_chuva = load_font(16)
 
     quadros, duracoes = [], []
     piscada = None if sono else random.randrange(2, QUADROS - 2)
@@ -430,8 +452,11 @@ def main() -> None:
         sono = hora_de_dormir(agora) and not perto
         if sono:
             reuniao = "Hora de dormir."
-        chovendo = minuto_de_chuva(dados_clima, agora)
-        tela = (f"{agora:%H:%M}", dados_clima, reuniao, perto, emails, chovendo, sono)
+        prevista = proxima_chuva(dados_clima, agora)
+        chovendo = minuto_de_chuva(prevista, agora)
+        temp = f"{dados_clima['temp']}°" if dados_clima else "--°"
+        chuva = texto_chuva(prevista, agora)
+        tela = (f"{agora:%H:%M}", temp, chuva, reuniao, perto, emails, chovendo, sono)
 
         # A hora faz parte da tela, então há um envio por minuto.
         if tela != enviado and time.monotonic() >= tentar_em:
@@ -441,7 +466,7 @@ def main() -> None:
             except (OSError, http.client.HTTPException) as e:
                 tentar_em = time.monotonic() + NOVA_TENTATIVA_ENVIO
                 resultado = f"FALHA NO ENVIO: {e}"
-            print(f"[{agora:%H:%M:%S}] {reuniao} | clima={dados_clima} | {emails}{' | chuva' if chovendo else ''} | {resultado}", flush=True)
+            print(f"[{agora:%H:%M:%S}] {reuniao} | {temp} | {chuva} | {emails}{' | gotas' if chovendo else ''} | {resultado}", flush=True)
 
         if uma_vez:
             sys.exit(0 if enviado == tela else 1)

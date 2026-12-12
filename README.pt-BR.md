@@ -12,7 +12,7 @@ A história do projeto: [leia o artigo](article/pt-BR.md).
 
 - Hora e temperatura atual
 - Próxima reunião do dia, em quantas agendas você quiser
-- Maior chance de chuva nas próximas 12 horas
+- Próxima chuva nas 24 horas seguintes: a primeira hora com 50% ou mais de chance ou, se não houver nenhuma, a de maior chance
 - E-mails importantes não lidos das últimas 24 horas (opcional)
 
 Os olhos mudam conforme a situação:
@@ -22,7 +22,7 @@ Os olhos mudam conforme a situação:
 | Verdes | Normal |
 | Amarelos | Uma reunião começa em até 15 minutos ou começou há no máximo 5 |
 | Vermelhos e sonolentos | Hora de dormir, das 22:30 às 6:00 |
-| Azuis e agitados, com chuva | Um minuto a cada cinco, quando a chance de chuva é de 50% ou mais |
+| Azuis e agitados, com chuva | Um minuto a cada cinco, quando a chance de chuva é de 50% ou mais nas próximas 12 horas |
 
 Se houver mais de uma situação ao mesmo tempo, a reunião vem primeiro, depois o sono e por último a chuva.
 

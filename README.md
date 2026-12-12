@@ -12,7 +12,7 @@ The story behind it: [read the article](article/en.md).
 
 - Time and current temperature
 - Next meeting today, across any number of calendars
-- Highest chance of rain in the next 12 hours
+- Next rain in the coming 24 hours: the first hour with a 50% or higher chance or, if there is none, the hour with the highest chance
 - Important unread emails from the last 24 hours (optional)
 
 The eyes change with the situation:
@@ -22,7 +22,7 @@ The eyes change with the situation:
 | Green | Normal |
 | Amber | A meeting starts within 15 minutes, or started up to 5 minutes ago |
 | Red and sleepy | Bedtime, 22:30 to 6:00 |
-| Blue and restless, with rain | One minute out of every five, when the chance of rain is 50% or more |
+| Blue and restless, with rain | One minute out of every five, when the chance of rain is 50% or more within the next 12 hours |
 
 If several apply, meetings come first, then bedtime, then rain.
 
