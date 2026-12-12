@@ -139,6 +139,8 @@ A lição vale para qualquer dispositivo que entre na rede interna e dependa de 
 
 **Todo atalho tem um limite.** As 24 horas do título dependem de o PC ficar ligado: se ele dormir, o relógio para na última imagem.
 
+**Queda de energia também é teste.** Depois de uma, o Bento não entrou no Wi-Fi e parou na tela de configuração, provavelmente porque ligou antes de o roteador ficar pronto. Quando ele voltou à rede, o programa retomou os envios sozinho, sem nenhum ajuste.
+
 ## Faça o seu
 
 O código está em [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), com as instruções de instalação.

@@ -107,6 +107,15 @@ Antes de ligar qualquer aparelho como este à sua rede interna, verifique o cód
 
 - **Windows com WSL:** edite também o [examples/cubo-wsl.vbs](examples/cubo-wsl.vbs) e coloque-o na pasta Inicializar (`Win+R`, depois `shell:startup`). Ele abre o WSL escondido e o mantém ligado.
 
+## Se o cubo voltar à tela "Manual"
+
+Depois de uma queda de energia, o cubo pode não conseguir entrar no Wi-Fi e mostrar a tela "Manual", com a rede "Smart weather clock". Isso pode acontecer quando ele liga antes de o roteador ficar pronto.
+
+1. Espere o roteador voltar e reinicie o cubo pelo cabo USB.
+2. Se a tela "Manual" aparecer de novo, conecte o celular à rede **Smart weather clock** e informe o seu Wi-Fi de 2,4 GHz na página que abrir. Se ela não abrir sozinha, tente `http://192.168.4.1`, o endereço padrão desse tipo de chip.
+
+Se o endereço IP do cubo continuar o mesmo, o programa retoma os envios sozinho. Se mudar, ajuste `CUBE_UPLOAD_URL`. Para evitar a mudança, reserve um IP fixo para o cubo no roteador.
+
 ## Limitações
 
 - O cubo só mostra o que o computador envia. Se o computador dormir, a tela para na última imagem.

@@ -139,6 +139,8 @@ The lesson applies to any device that joins your internal network and depends on
 
 **Every shortcut has a limit.** The 24/7 in the title depends on the PC staying on: if it goes to sleep, the clock freezes on the last image.
 
+**A power outage is a test, too.** After one, Bento couldn't join the Wi-Fi and stopped at its setup screen, probably because it started up before the router was ready. Once it was back on the network, the program resumed sending images on its own, with no changes.
+
 ## Build your own
 
 The code is at [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), with setup instructions.

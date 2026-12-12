@@ -107,6 +107,15 @@ Before you connect any device like this to your internal network, check its code
 
 - **Windows with WSL:** also edit [examples/cubo-wsl.vbs](examples/cubo-wsl.vbs) and put it in the Startup folder (`Win+R`, then `shell:startup`). It opens WSL hidden and keeps it running.
 
+## If the cube goes back to the "Manual" screen
+
+After a power outage, the cube may fail to join the Wi-Fi and show its "Manual" screen, with the "Smart weather clock" network. This can happen when it starts up before the router is ready.
+
+1. Wait for the router to come back, then restart the cube by unplugging its USB cable.
+2. If the "Manual" screen shows up again, connect your phone to the **Smart weather clock** network and enter your 2.4 GHz Wi-Fi details on the page that opens. If it doesn't open by itself, try `http://192.168.4.1`, the usual address for this type of chip.
+
+If the cube keeps the same IP address, the program resumes sending on its own. If the address changes, update `CUBE_UPLOAD_URL`. To prevent that, reserve a fixed IP for the cube in your router.
+
 ## Limitations
 
 - The cube only shows what the computer sends. If the computer sleeps, the screen freezes on the last image.
