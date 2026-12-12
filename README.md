@@ -72,9 +72,25 @@ chmod 600 ~/.config/cubo-monitor/*.txt
 ```
 
 - **`agenda_ical.txt`**: one iCal address per line. In Google Calendar, open Settings, click a calendar, and copy the "Secret address in iCal format".
-- **`gmail.txt`**: your Gmail address on the first line and an [app password](https://myaccount.google.com/apppasswords) on the second. Delete this file if you don't want the email line.
+- **`gmail.txt`**: your Gmail address on the first line and an [app password](https://myaccount.google.com/apppasswords) on the second. App passwords require 2-Step Verification on your Google account. Delete this file if you don't want the email line.
 
-**Treat both files as passwords.** An iCal address lets anyone read that calendar, and an app password gives access to the whole mailbox. The script opens the inbox read-only and only counts messages.
+The email line counts inbox messages that are unread, marked important by Gmail, and less than 24 hours old. It refreshes every 2 minutes, and a new password takes effect on the next refresh.
+
+### Security
+
+**Treat both files as passwords.** An iCal address lets anyone read that calendar, and an app password gives access to the whole mailbox.
+
+What the code does:
+
+- Verifies Gmail's certificate before sending the password.
+- Opens the inbox read-only and only counts messages.
+- Logs only the type of an error, never its message, which could contain an address or a password.
+- Skips malformed calendar events instead of crashing.
+- Sends the cube only the finished image, never the email password or calendar links.
+
+If a credential leaks, revoke it: delete the app password in your Google account, or reset the calendar's secret address in its settings. Then update the file.
+
+Before you connect any device like this to your internal network, check its code and what it can access.
 
 ### Start automatically
 
@@ -90,7 +106,7 @@ chmod 600 ~/.config/cubo-monitor/*.txt
 ## Limitations
 
 - The cube only shows what the computer sends. If the computer sleeps, the screen freezes on the last image.
-- My cube accepts uploads without a password. Keep yours on a trusted network.
+- My cube accepts uploads without a password. Keep yours on a trusted network, and never expose it to the internet.
 - All-day events are ignored, and every event with a start time counts as a meeting.
 
 ## Credits
