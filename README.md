@@ -107,6 +107,15 @@ Before you connect any device like this to your internal network, check its code
 
 - **Windows with WSL:** also edit [examples/cubo-wsl.vbs](examples/cubo-wsl.vbs) and put it in the Startup folder (`Win+R`, then `shell:startup`). It opens WSL hidden and keeps it running.
 
+### Show the cube's own clock when Windows shuts down
+
+Without this, the screen freezes at the time of the last image when you turn the PC off. A small hidden watcher switches the cube to its built-in **Classic** clock as Windows shuts down. `dia_a_dia.py` brings the normal screen back after its first upload.
+
+1. Set your cube's address in [examples/cubo-relogio.ps1](examples/cubo-relogio.ps1) and copy the file to `%LOCALAPPDATA%\cubo-monitor\`.
+2. Copy [examples/cubo-relogio.vbs](examples/cubo-relogio.vbs) to the Startup folder (`Win+R`, then `shell:startup`) and double-click it to start the watcher now.
+
+To use another clock, change the theme number in both `cubo-relogio.ps1` and `dia_a_dia.py`: 0 is Classic, 3 is Dial, 4 is Simple, and 6 is Flip Clock. The watcher writes to `cubo-relogio.log`, next to the script.
+
 ## If the cube goes back to the "Manual" screen
 
 After a power outage, the cube may fail to join the Wi-Fi and show its "Manual" screen, with the "Smart weather clock" network. This can happen when it starts up before the router is ready.
@@ -120,7 +129,7 @@ If the cube keeps the same IP address, the program resumes sending on its own. I
 
 ## Limitations
 
-- The cube only shows what the computer sends. If the computer sleeps, the screen freezes on the last image.
+- The cube only shows what the computer sends. If the computer sleeps, crashes, or loses power, the screen freezes on the last image. A normal Windows shutdown can [switch to the cube's own clock](#show-the-cubes-own-clock-when-windows-shuts-down).
 - My cube accepts uploads without a password. Keep yours on a trusted network, and never expose it to the internet.
 - All-day events are ignored, and every event with a start time counts as a meeting.
 

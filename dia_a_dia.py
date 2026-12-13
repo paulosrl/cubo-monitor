@@ -10,11 +10,12 @@ import re
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from datetime import time as dtime
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urljoin
 from zoneinfo import ZoneInfo
 
 from dateutil.rrule import rrulestr
@@ -22,6 +23,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 CUBE_URL = os.environ.get("CUBE_UPLOAD_URL", "")
 BOUNDARY = "----CaretinhaCuboBoundary"
+# Telas do cubo: a Photo mostra o GIF deste programa, e a Classic é o relógio dele, usado com o computador desligado.
+TEMA_FOTO, TEMA_RELOGIO = 2, 0
 
 # Padrão: Belém, Pará.
 FUSO = os.environ.get("CUBE_TIMEZONE", "America/Belem")
@@ -452,6 +455,17 @@ def push_gif(gif_bytes: bytes) -> None:
         resp.read()
 
 
+def mostrar_tela() -> None:
+    """Devolve a tela do dia a dia, que o vigia do Windows troca pelo relógio do cubo ao desligar."""
+    try:
+        for tema, estado in ((TEMA_FOTO, 1), (TEMA_RELOGIO, 0)):
+            url = urljoin(CUBE_URL, f"/theme/toggle?id={tema}&state={estado}")
+            with urllib.request.urlopen(url, timeout=5) as resp:
+                resp.read()
+    except urllib.error.HTTPError:
+        pass  # Este cubo não troca de tema por este endereço, e o envio das imagens não depende disso.
+
+
 def main() -> None:
     if not CUBE_URL:
         sys.exit("Set CUBE_UPLOAD_URL, for example http://192.168.1.50/photo/upload")
@@ -459,7 +473,7 @@ def main() -> None:
     clima = Fonte("clima", buscar_clima, INTERVALO_CLIMA)
     agenda = Fonte("agenda", buscar_agendas, INTERVALO_AGENDA)
     email = Fonte("e-mail", buscar_emails, INTERVALO_EMAIL, INTERVALO_FALHA_EMAIL)
-    enviado, tentar_em = None, 0.0
+    enviado, tentar_em, na_tela = None, 0.0, False
 
     while True:
         dados_clima = clima.ler()
@@ -481,6 +495,9 @@ def main() -> None:
         if tela != enviado and time.monotonic() >= tentar_em:
             try:
                 push_gif(montar_gif(*tela))
+                if not na_tela:
+                    mostrar_tela()
+                    na_tela = True
                 enviado, resultado = tela, "enviado"
             except (OSError, http.client.HTTPException) as e:
                 tentar_em = time.monotonic() + NOVA_TENTATIVA_ENVIO

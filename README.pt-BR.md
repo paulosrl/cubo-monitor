@@ -107,6 +107,15 @@ Antes de ligar qualquer aparelho como este à sua rede interna, verifique o cód
 
 - **Windows com WSL:** edite também o [examples/cubo-wsl.vbs](examples/cubo-wsl.vbs) e coloque-o na pasta Inicializar (`Win+R`, depois `shell:startup`). Ele abre o WSL escondido e o mantém ligado.
 
+### Mostrar o relógio do cubo ao desligar o Windows
+
+Sem isto, a tela fica parada na hora da última imagem quando você desliga o PC. Um pequeno vigia escondido troca a tela para o relógio **Classic**, do próprio cubo, quando o Windows começa a desligar. O `dia_a_dia.py` devolve a tela normal depois do primeiro envio.
+
+1. Ponha o endereço do seu cubo no [examples/cubo-relogio.ps1](examples/cubo-relogio.ps1) e copie o arquivo para `%LOCALAPPDATA%\cubo-monitor\`.
+2. Copie o [examples/cubo-relogio.vbs](examples/cubo-relogio.vbs) para a pasta Inicializar (`Win+R`, depois `shell:startup`) e dê dois cliques nele para abrir o vigia agora.
+
+Para usar outro relógio, troque o número do tema no `cubo-relogio.ps1` e no `dia_a_dia.py`: 0 é Classic, 3 é Dial, 4 é Simple e 6 é Flip Clock. O vigia grava o registro em `cubo-relogio.log`, ao lado do script.
+
 ## Se o cubo voltar à tela "Manual"
 
 Depois de uma queda de energia, o cubo pode não conseguir entrar no Wi-Fi e mostrar a tela "Manual", com a rede "Smart weather clock". Isso pode acontecer quando ele liga antes de o roteador ficar pronto.
@@ -120,7 +129,7 @@ Se o endereço IP do cubo continuar o mesmo, o programa retoma os envios sozinho
 
 ## Limitações
 
-- O cubo só mostra o que o computador envia. Se o computador dormir, a tela para na última imagem.
+- O cubo só mostra o que o computador envia. Se o computador dormir, travar ou ficar sem energia, a tela para na última imagem. No desligamento normal do Windows, dá para [trocar para o relógio do próprio cubo](#mostrar-o-relógio-do-cubo-ao-desligar-o-windows).
 - O meu cubo aceita envios sem pedir senha. Mantenha o seu em uma rede confiável e nunca o exponha à internet.
 - Eventos de dia inteiro são ignorados, e todo evento com hora marcada conta como reunião.
 
