@@ -137,7 +137,7 @@ The lesson applies to any device that joins your internal network and depends on
 
 **Calendars are harder than they look.** There are recurring events, skipped dates, rescheduled meetings, and cancellations. I tested each case with made-up events before using my own.
 
-**Every shortcut has a limit.** The 24/7 in the title depends on the PC staying on: if it goes to sleep, the clock freezes on the last image.
+**Every shortcut has a limit.** The 24/7 in the title used to depend on the PC staying on: when I shut it down, the screen froze at the time of the last image. Since [version 1.3](https://github.com/paulosrl/cubo-monitor/releases/tag/v1.3), Windows gives a warning before it shuts down, and Bento switches to the clock it came with from the factory. When the PC starts again, the eyes come back. If it goes to sleep, crashes, or loses power, the time still freezes.
 
 **A power outage is a test, too.** After one, Bento couldn't join the Wi-Fi and stopped at its setup screen, probably because it started up before the router was ready. Once it was back on the network, the program resumed sending images on its own, with no changes.
 
@@ -151,7 +151,7 @@ The lesson applies to any device that joins your internal network and depends on
 
 ## Build your own
 
-The code is at [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), with setup instructions. This article describes [version 1.0](https://github.com/paulosrl/cubo-monitor/releases/tag/v1.0).
+The code is at [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), with setup instructions. This article describes [version 1.0](https://github.com/paulosrl/cubo-monitor/releases/tag/v1.0), with one update from 1.3.
 
 Before buying a similar device, make sure it has a gallery that accepts GIFs, because sellers can change the model without notice. If it does, the rest is imagination.
 

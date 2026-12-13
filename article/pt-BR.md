@@ -137,7 +137,7 @@ A lição vale para qualquer dispositivo que entre na rede interna e dependa de 
 
 **Agenda é mais difícil do que parece.** Há eventos que se repetem, datas puladas, remarcações e cancelamentos. Testei cada caso com eventos inventados antes de usar os meus.
 
-**Todo atalho tem um limite.** As 24 horas do título dependem de o PC ficar ligado: se ele dormir, o relógio para na última imagem.
+**Todo atalho tem um limite.** As 24 horas do título dependiam de o PC ficar ligado: quando eu o desligava, a tela ficava parada na hora da última imagem. Na [versão 1.3](https://github.com/paulosrl/cubo-monitor/releases/tag/v1.3), o Windows avisa antes de desligar, e o Bento passa a mostrar o relógio que já vinha de fábrica. Quando o PC liga, os olhos voltam. Se ele dormir, travar ou ficar sem energia, a hora ainda para.
 
 **Queda de energia também é teste.** Depois de uma, o Bento não entrou no Wi-Fi e parou na tela de configuração, provavelmente porque ligou antes de o roteador ficar pronto. Quando ele voltou à rede, o programa retomou os envios sozinho, sem nenhum ajuste.
 
@@ -151,7 +151,7 @@ A lição vale para qualquer dispositivo que entre na rede interna e dependa de 
 
 ## Faça o seu
 
-O código está em [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), com as instruções de instalação. Este artigo descreve a [versão 1.0](https://github.com/paulosrl/cubo-monitor/releases/tag/v1.0).
+O código está em [github.com/paulosrl/cubo-monitor](https://github.com/paulosrl/cubo-monitor), com as instruções de instalação. Este artigo descreve a [versão 1.0](https://github.com/paulosrl/cubo-monitor/releases/tag/v1.0), com uma atualização da 1.3.
 
 Antes de comprar um aparelho parecido, confirme se ele tem uma galeria que aceita GIF, porque os vendedores podem mudar o modelo sem avisar. Se tiver, o resto é imaginação.
 
